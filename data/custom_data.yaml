@@ -1,0 +1,25 @@
+# Custom data for safety helmet
+
+
+# train and val data as 1) directory: path/images/, 2) file: path/images.txt, or 3) list: [path1/images/, path2/images/]
+# train: ./person_clo_data_val20/images/train/
+# val: ./person_clo_data_val20/images/val/
+
+# # number of classes
+# nc: 3
+
+# # class names
+# names: ['person', 'safe_clo', 'other_clo']
+# train and val data as 1) directory: path/images/, 2) file: path/images.txt, or 3) list: [path1/images/, path2/images/]
+train: /home/my/Documents/obj_detect/shanghaibiaozhu/score/images/train
+val: /home/my/Documents/obj_detect/shanghaibiaozhu/score/images/val
+
+# test images (optional)
+# test: /home/my/Documents/obj_detect/shanghaibiaozhu/score/images/train
+
+# number of classes
+nc: 1
+
+# class names
+# names: ['person', 'life_jacket']
+names: ['person']
