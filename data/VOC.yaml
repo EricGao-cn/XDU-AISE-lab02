@@ -9,16 +9,16 @@
 
 # Train/val/test sets as 1) dir: path/to/imgs, 2) file: path/to/imgs.txt, or 3) list: [path/to/imgs1, path/to/imgs2, ..]
 # 数据集根目录，即图像路径txt文件所在路径
-path: ？？？
+path: VOCdevkit/VOC2007
 # 任务一中生成的训练集图像路径txt文件
-train: ？？？
+train: 2007_train.txt
 # 任务一中生成的验证集图像路径txt文件
-val: ？？？
+val: 2007_val.txt
 test:
 
 # 类别数
-nc: ？？？  # number of classes
-names: [？？？] # 类别名称
+nc: 20  # number of classes
+names: ["aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat", "chair", "cow", "diningtable", "dog", "horse", "person", "motorbike", "pottedplant", "sheep", "sofa", "train", "tvmonitor"] # 类别名称
 
 
 # Download script/URL (optional) ---------------------------------------------------------------------------------------

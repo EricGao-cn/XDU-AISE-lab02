@@ -128,13 +128,13 @@ def ap_per_class(tp, conf, pred_cls, target_cls, plot=False, save_dir='.', names
 
             # Recall
             # 计算recall
-            recall = ??? / (??? + 1e-16)  # recall curve
+            recall = tpc / (n_l + 1e-16)  # recall curve
             # 插值，方便绘制基于iou_thres=0.5的召回曲线
             r[ci] = np.interp(-px, -conf[i], recall[:, 0], left=0)  # negative x, xp because xp decreases
 
             # Precision
             # 计算precision
-            precision = ??? / (??? + ???)  # precision curve
+            precision = tpc / (tpc + fpc)  # precision curve
             # 插值
             p[ci] = np.interp(-px, -conf[i], precision[:, 0], left=1)  # p at pr_score
 

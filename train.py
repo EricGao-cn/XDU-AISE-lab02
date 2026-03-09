@@ -150,13 +150,13 @@ def train(hyp,  # path/to/hyp.yaml or hyp dictionary
 
     # 选用优化器，并设置g0组的优化方式
     if opt.adam:
-        optimizer = ???(g0, lr=hyp['lr0'], betas=(hyp['momentum'], 0.999))             # adjust beta1 to momentum
+        optimizer = Adam(g0, lr=hyp['lr0'], betas=(hyp['momentum'], 0.999))             # adjust beta1 to momentum
     else:
-        optimizer = ???(g0, lr=hyp['lr0'], momentum=hyp['momentum'], nesterov=True)
+        optimizer = SGD(g0, lr=hyp['lr0'], momentum=hyp['momentum'], nesterov=True)
     # 设置g1、g2组优化的方式，其中g1组参数优化使用权重衰减
-    # 在下面？？？处分别填写g1 g2
-    optimizer.add_param_group({'params': ???, 'weight_decay': hyp['weight_decay']})  # add g1 with weight_decay
-    optimizer.add_param_group({'params': ???})  # add g2 (biases)
+    # 下两行分别添加g1、g2参数组
+    optimizer.add_param_group({'params': g1, 'weight_decay': hyp['weight_decay']})  # add g1 with weight_decay
+    optimizer.add_param_group({'params': g2})  # add g2 (biases)
     LOGGER.info(f"{colorstr('optimizer:')} {type(optimizer).__name__} with parameter groups "
                 f"{len(g0)} weight, {len(g1)} weight (no decay), {len(g2)} bias")
     del g0, g1, g2

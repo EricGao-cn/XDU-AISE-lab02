@@ -49,7 +49,7 @@ class Conv(nn.Module):
 
     #前向推理
     def forward(self, x):
-        return self.???(self.???(self.???(x)))
+        return self.act(self.bn(self.conv(x)))
 
     def fuseforward(self, x):
         return self.act(self.conv(x))

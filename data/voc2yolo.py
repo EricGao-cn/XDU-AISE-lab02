@@ -8,7 +8,12 @@ from os.path import join
 # sets=[ ('2007', 'train'), ('2007', 'val'), ('2007', 'test')]  
 sets=[ ('2007', 'train'), ('2007', 'val')]  
  
-classes = ["aeroplane", ？？？]
+classes = [
+    "aeroplane", "bicycle", "bird", "boat", "bottle",
+    "bus", "car", "cat", "chair", "cow",
+    "diningtable", "dog", "horse", "person", "motorbike",
+    "pottedplant", "sheep", "sofa", "train", "tvmonitor"
+]
  # 修改为自己的label
 
 # size[0]为图片宽度 size[1]为图片高度
@@ -16,12 +21,12 @@ classes = ["aeroplane", ？？？]
 # box[1]box[3]分别为标注框右下角横纵坐标
 # 返回值(x,y,w,h)为标注框的中心点坐标和宽高的归一化值
 def convert(size, box):
-    dw = ？？？  
-    dh = ？？？ 
+    dw = 1.0 / size[0]
+    dh = 1.0 / size[1]
     x = (box[0] + box[1])/2.0 - 1
     y = (box[2] + box[3])/2.0 - 1
-    w = ？？？
-    h = ？？？
+    w = box[1] - box[0]
+    h = box[3] - box[2]
     x = x*dw
     w = w*dw
     y = y*dh
@@ -51,7 +56,9 @@ def convert_annotation(year, image_id):
         bb = convert((w,h), b)
         out_file.write(str(cls_id) + " " + " ".join([str(a) for a in bb]) + '\n')
  
-wd = '？？？'
+wd = os.environ.get('VOC_ROOT', os.path.abspath(os.path.join(os.path.dirname(__file__), '..')) + os.sep)
+if not wd.endswith(os.sep):
+    wd += os.sep
  
 for year, image_set in sets:
     if not os.path.exists(wd+'VOCdevkit/VOC%s/labels/'%(year)):

@@ -107,13 +107,13 @@ def run(weights='yolov5s.pt',  # model.pt path(s)
         if pt:
             # img为进行resize+pad之后的图片
             # 将img从numpy格式转化为张量格式，并将张量复制到device运算设备上
-            img = ???
+            img = torch.from_numpy(img).to(device)
             img = img.half() if half else img.float()  # uint8 to fp16/32
         elif onnx:
             img = img.astype('float32')
         # 0 - 255 to 0.0 - 1.0
         # 像素值归一化
-        img = ???  
+        img /= 255.0
         if len(img.shape) == 3:
             img = img[None]  # expand for batch dim
 
@@ -149,7 +149,7 @@ def run(weights='yolov5s.pt',  # model.pt path(s)
         pred是一个列表list[torch.tensor]，长度为batch_size
         每一个torch.tensor的shape为(num_boxes, 6),内容为box+conf+cls
         """
-        pred = ???
+        pred = non_max_suppression(pred, conf_thres, iou_thres, classes, agnostic_nms, max_det=max_det)
         
         t2 = time_sync()
         
