@@ -1,51 +1,83 @@
-import xml.etree.ElementTree as ET
+import argparse
+import subprocess
+import sys
+from pathlib import Path
 
-from tqdm import tqdm
-from utils.general import download, Path
-
-
-def convert_label(path, lb_path, year, image_id):
-    def convert_box(size, box):
-        dw, dh = 1. / size[0], 1. / size[1]
-        x, y, w, h = (box[0] + box[1]) / 2.0 - 1, (box[2] + box[3]) / 2.0 - 1, box[1] - box[0], box[3] - box[2]
-        return x * dw, y * dh, w * dw, h * dh
-
-    in_file = open(path / f'VOC{year}/Annotations/{image_id}.xml')
-    out_file = open(lb_path, 'w')
-    tree = ET.parse(in_file)
-    root = tree.getroot()
-    size = root.find('size')
-    w = int(size.find('width').text)
-    h = int(size.find('height').text)
-
-    for obj in root.iter('object'):
-        cls = obj.find('name').text
-        if cls in yaml['names'] and not int(obj.find('difficult').text) == 1:
-            xmlbox = obj.find('bndbox')
-            bb = convert_box((w, h), [float(xmlbox.find(x).text) for x in ('xmin', 'xmax', 'ymin', 'ymax')])
-            cls_id = yaml['names'].index(cls)  # class id
-            out_file.write(" ".join([str(a) for a in (cls_id, *bb)]) + '\n')
+from utils.general import download
 
 
-# Download
-dir = Path(yaml['path'])  # dataset root dir
-url = 'https://github.com/ultralytics/yolov5/releases/download/v1.0/'
-urls = [url + 'VOCtrainval_06-Nov-2007.zip',  # 446MB, 5012 images
-        url + 'VOCtest_06-Nov-2007.zip',  # 438MB, 4953 images
-        url + 'VOCtrainval_11-May-2012.zip']  # 1.95GB, 17126 images
-download(urls, dir=dir / 'images', delete=False)
+VOC_RELEASE = "https://github.com/ultralytics/yolov5/releases/download/v1.0/"
+VOC2007_TRAINVAL = VOC_RELEASE + "VOCtrainval_06-Nov-2007.zip"
+VOC2007_TEST = VOC_RELEASE + "VOCtest_06-Nov-2007.zip"
 
-# Convert
-path = dir / f'images/VOCdevkit'
-for year, image_set in ('2012', 'train'), ('2012', 'val'), ('2007', 'train'), ('2007', 'val'), ('2007', 'test'):
-    imgs_path = dir / 'images' / f'{image_set}{year}'
-    lbs_path = dir / 'labels' / f'{image_set}{year}'
-    imgs_path.mkdir(exist_ok=True, parents=True)
-    lbs_path.mkdir(exist_ok=True, parents=True)
 
-    image_ids = open(path / f'VOC{year}/ImageSets/Main/{image_set}.txt').read().strip().split()
-    for id in tqdm(image_ids, desc=f'{image_set}{year}'):
-        f = path / f'VOC{year}/JPEGImages/{id}.jpg'  # old img path
-        lb_path = (lbs_path / f.name).with_suffix('.txt')  # new label path
-        f.rename(imgs_path / f.name)  # move image
-        convert_label(path, lb_path, year, id)  # convert labels to YOLO format
+def parse_args():
+    parser = argparse.ArgumentParser(description="Download and prepare VOC2007 dataset for this lab.")
+    parser.add_argument(
+        "--root",
+        type=str,
+        default=".",
+        help="Dataset download root. Default is repository root.",
+    )
+    parser.add_argument(
+        "--skip-test",
+        action="store_true",
+        help="Download only VOC2007 trainval set (skip VOC2007 test set).",
+    )
+    parser.add_argument(
+        "--convert",
+        action="store_true",
+        help="Run data/voc2yolo.py after download to generate YOLO labels and txt files.",
+    )
+    return parser.parse_args()
+
+
+def ensure_voc2007(root: Path, include_test: bool):
+    root.mkdir(parents=True, exist_ok=True)
+    urls = [VOC2007_TRAINVAL]
+    if include_test:
+        urls.append(VOC2007_TEST)
+
+    print(f"[INFO] Download root: {root}")
+    print(f"[INFO] Download files: {len(urls)}")
+    download(urls, dir=root, delete=False)
+
+    voc2007_dir = root / "VOCdevkit" / "VOC2007"
+    if not voc2007_dir.exists():
+        raise FileNotFoundError(
+            f"VOC2007 directory not found after download: {voc2007_dir}\n"
+            "Please check unzip result and disk space."
+        )
+    print(f"[OK] Dataset ready: {voc2007_dir}")
+    return voc2007_dir
+
+
+def run_conversion(repo_root: Path):
+    script = repo_root / "data" / "voc2yolo.py"
+    if not script.exists():
+        raise FileNotFoundError(f"Conversion script not found: {script}")
+
+    print("[INFO] Running annotation conversion: data/voc2yolo.py")
+    cmd = [sys.executable, str(script)]
+    subprocess.run(cmd, cwd=repo_root, check=True)
+    print("[OK] Conversion finished.")
+
+
+def main():
+    args = parse_args()
+    repo_root = Path(__file__).resolve().parent
+    root = Path(args.root).expanduser().resolve()
+
+    ensure_voc2007(root, include_test=not args.skip_test)
+
+    if args.convert:
+        run_conversion(repo_root)
+
+    print("\nDone.")
+    print("Expected dataset path:")
+    print(f"  {root / 'VOCdevkit' / 'VOC2007'}")
+    print("If your VOC.yaml uses path: VOCdevkit/VOC2007, run this script with --root .")
+
+
+if __name__ == "__main__":
+    main()

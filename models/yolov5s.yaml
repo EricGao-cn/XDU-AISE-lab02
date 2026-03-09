@@ -10,13 +10,11 @@ anchors:
   - [116,90, 156,198, 373,326]  # P5/32
 
 # YOLOv5 backbone
-"""
-        # [from, number, module, args]
-        f: from，表示该层网络接收哪一层的输出作为输入，为网络层的索引，-1表示上一层
-        n: number，表示该m模块的堆叠次数
-        m: module，模块名
-        args: 初始化m模块时的参数，通常是一些输出通道数，卷积kernel大小，stride大小等，也有其他参数，可以调到m模块的定义查看
-"""
+# [from, number, module, args]
+# f: from，表示该层网络接收哪一层的输出作为输入，为网络层的索引，-1表示上一层
+# n: number，表示该m模块的堆叠次数
+# m: module，模块名
+# args: 初始化m模块时的参数，通常是一些输出通道数，卷积kernel大小，stride大小等，也有其他参数，可以调到m模块的定义查看
 backbone:
   # [from, number, module, args]
   [[-1, 1, Focus, [64, 3]],  # 0-P1/2

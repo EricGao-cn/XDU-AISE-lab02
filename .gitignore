@@ -1,0 +1,9 @@
+*.pt
+*.zip
+*.pyc
+__pycache__/
+utils/__pycache__
+VOCdevkit
+runs/
+.DS_Store
+*.md
